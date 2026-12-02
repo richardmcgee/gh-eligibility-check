@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GH Eligibility Check</title>
+<meta name="description" content="Checks whether a child meets the PBS Growth Hormone Program criteria for initial treatment, using the PBS calculation rules. Runs entirely in the browser.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f6e74'/%3E%3Cpath d='M9 24V8M16 24V13M23 24V5' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 32 32"><path d="M9 26V10M16 26V15M23 26V6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg></div>
+      <div>
+        <h1>GH Eligibility Check</h1>
+        <p>PBS Growth Hormone Program: paediatric initial treatment</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip">Criteria: <b>Schedule, 1 December 2026</b></span>
+      <span class="chip">Runs in your browser: <b>no data leaves this page</b></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<section aria-label="Patient details">
+  <div class="card">
+    <h2><span class="step">1</span>Indication</h2>
+    <select id="cond" aria-label="Indication"></select>
+    <span class="also" id="condAlso"></span>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span>Patient</h2>
+    <div class="grid2">
+      <div><span class="lbl" id="sexLbl">Biological sex</span><div class="seg" role="group" aria-labelledby="sexLbl" id="sexSeg"><button type="button" data-v="F">Female</button><button type="button" data-v="M">Male</button></div></div>
+      <div><label for="dob">Date of birth</label><input type="date" id="dob"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span>Growth measurements</h2>
+    <h3>Current</h3>
+    <div class="grid3">
+      <div class="span-sm"><label for="d2">Date</label><input type="date" id="d2"></div>
+      <div><label for="h2">Height</label><div class="unit"><input type="number" step="0.1" inputmode="decimal" id="h2"><span>cm</span></div></div>
+      <div><label for="wt">Weight</label><div class="unit"><input type="number" step="0.1" inputmode="decimal" id="wt"><span>kg</span></div></div>
+    </div>
+    <h3>Earlier</h3>
+    <div class="grid3">
+      <div class="span-sm"><label for="d1">Date</label><input type="date" id="d1"></div>
+      <div><label for="h1">Height</label><div class="unit"><input type="number" step="0.1" inputmode="decimal" id="h1"><span>cm</span></div></div>
+      <div></div>
+    </div>
+    <p class="hint" id="intervalHint">At least 12 months earlier, or 6 months for an older child.</p>
+    <div class="grid2" style="margin-top:12px">
+      <div><label for="waist">Waist <span class="opt">(optional)</span></label><div class="unit"><input type="number" step="0.1" inputmode="decimal" id="waist"><span>cm</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">4</span>Bone age</h2>
+    <div class="grid3">
+      <div class="span-sm"><label for="bad">Date of X-ray</label><input type="date" id="bad"></div>
+      <div><label for="bay">Years</label><input type="number" step="1" min="0" inputmode="numeric" id="bay"></div>
+      <div><label for="bam">Months</label><input type="number" step="1" min="0" max="11" inputmode="numeric" id="bam"></div>
+    </div>
+    <p class="hint">Within 12 months of the application; not required at chronological age 2.5 years or less.</p>
+  </div>
+
+  <div class="card hidden" id="emhCard">
+    <h2><span class="step">+</span>Estimated mature height</h2>
+    <label for="emh">Estimated mature height (maturational or constitutional delay present)</label>
+    <div class="unit"><input type="number" step="0.1" inputmode="decimal" id="emh"><span>cm</span></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">5</span>Clinical requirements</h2>
+    <div id="clin"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">6</span>Application</h2>
+    <div class="grid2">
+      <div><label for="app">Application date</label><input type="date" id="app"></div>
+      <div></div>
+      <div><label for="fh">Father's height <span class="opt">(optional)</span></label><div class="unit"><input type="number" step="0.1" inputmode="decimal" id="fh"><span>cm</span></div></div>
+      <div><label for="mh">Mother's height <span class="opt">(optional)</span></label><div class="unit"><input type="number" step="0.1" inputmode="decimal" id="mh"><span>cm</span></div></div>
+    </div>
+  </div>
+
+  <div class="btnrow">
+    <button class="btn" type="button" id="example">Load example</button>
+    <button class="btn" type="button" id="clear">Clear</button>
+  </div>
+</section>
+
+<section class="right" id="result" aria-label="Result">
+  <div class="print-only print-head">
+    <h1>GH Eligibility Check: assessment summary</h1>
+    <p class="src" id="printMeta"></p>
+    <table id="printInputs"></table>
+  </div>
+
+  <div class="verdict v-na" id="verdict" aria-live="polite"></div>
+  <div class="stats" id="stats"></div>
+  <div class="alerts hidden" id="alerts"></div>
+
+  <div class="card">
+    <h2>Criteria</h2>
+    <ul class="crit" id="criteria"></ul>
+    <h3 style="margin-top:16px">Clinical requirements</h3>
+    <ul class="crit" id="clinical"></ul>
+    <p class="src hidden" id="sdNote" style="margin-top:10px"></p>
+  </div>
+
+  <div class="btnrow no-print" style="margin-bottom:14px">
+    <button class="btn primary" type="button" id="print">Print summary</button>
+    <button class="btn" type="button" id="copy">Copy summary</button>
+    <span class="src" id="copied" style="align-self:center"></span>
+  </div>
+
+  <div class="card">
+    <h2>Measurements</h2>
+    <table id="metrics"></table>
+    <details style="margin-top:10px"><summary>Show full working</summary><pre id="working"></pre></details>
+  </div>
+
+  <div class="card" id="doseCard">
+    <h2>Maximum somatropin dose</h2>
+    <div id="dose"></div>
+  </div>
+
+  <details class="card no-print">
+    <summary>Advanced settings</summary>
+    <div style="margin-top:12px">
+      <label class="check"><input type="checkbox" id="baAdjust" checked> Adjust bone age to the current measurement date (adds the time elapsed since the X-ray)</label>
+      <label class="check"><input type="checkbox" id="tallRule" checked> Apply the tall patient rule for ideal body weight</label>
+      <div class="field"><label for="sdRule">GV percentile SD branch (calculation 1, step 3D)</label>
+        <select id="sdRule">
+          <option value="literal">As specified by the PBS: compare bone age with mean GV</option>
+          <option value="gv">Statistically correct: compare GV with mean GV</option>
+        </select></div>
+    </div>
+  </details>
+</section>
+</main>
+
+<section class="wrap about" id="about">
+  <h2>About this tool</h2>
+  <div class="about-grid">
+    <div class="card">
+      <h3>What it does</h3>
+      <p>Checks a child against the PBS Growth Hormone Program criteria for <b>initial</b> treatment, for all ten paediatric somatropin indications. Short stature and slow growth, and biochemical growth hormone deficiency, use the same criteria for somapacitan and somatrogon.</p>
+      <p>Height percentiles, growth velocity percentiles for bone age, ideal body weight and the other values are calculated with the PBS growth hormone calculation rules and reference tables, so the numbers match those the authority assessment uses.</p>
+    </div>
+    <div class="card">
+      <h3>Privacy</h3>
+      <p>Everything runs in your browser. Nothing you type is stored, sent or logged, and no names or identifiers are asked for. Closing or refreshing the page clears it.</p>
+      <p>The page works offline once loaded, and can be saved to your computer.</p>
+    </div>
+    <div class="card">
+      <h3>How to read the result</h3>
+      <ul>
+        <li><b>Meets all initial treatment criteria</b>: measurements qualify and every clinical requirement has been confirmed.</li>
+        <li><b>Meets the measurement criteria</b>: measurements qualify; confirm the clinical items before applying.</li>
+        <li><b>Does not qualify</b>: a requirement is not met. Each unmet growth criterion shows the change needed to qualify, holding everything else constant.</li>
+        <li><b>Incomplete</b>: data still needed.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Points to be aware of</h3>
+      <ul>
+        <li>Growth data intervals (12 months, or 6 for an older child) are applied strictly by calendar month, as is the 3 month limit on the most recent measurement and the 12 month limit on bone age.</li>
+        <li>Bone age is adjusted to the measurement date by default, assuming it advances one year per year. Whether the authority system adjusts is not stated; turn this off under Advanced settings to use bone age as read.</li>
+        <li>Calculation 1, step 3D of the PBS rules chooses the SD by comparing bone age with mean growth velocity. The tool follows the rule as written and flags any case where the statistically correct choice would change the result.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Sources</h3>
+      <ul>
+        <li>Schedule of Pharmaceutical Benefits, Growth Hormone Program, effective 1 December 2026.</li>
+        <li>PBS Growth Hormone Program FAQs (somatropin; mecasermin, somapacitan and somatrogon), July 2026.</li>
+        <li>PBS growth hormone calculation rules (calculations 1 to 15) and GHRT reference tables.</li>
+        <li>PBS somatropin dose and cartridge quantity calculator, 1 October 2025 (maximum doses).</li>
+      </ul>
+      <p class="src" style="margin-top:8px">The Schedule is republished monthly. Check that the criteria date above matches the current Schedule.</p>
+    </div>
+    <div class="card">
+      <h3>Disclaimer</h3>
+      <p>Decision support for clinicians, not a substitute for clinical judgement or for the Schedule. Services Australia makes the authority decision against the Schedule in force on the date of prescribing. This tool is independent and is not endorsed by the Department of Health, Disability and Ageing or Services Australia.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">/*FOOTER*/ Version /*VERSION*/.</div>
+</footer>
+
+<div class="mbar v-na no-print" id="mbar" role="button" tabindex="0" aria-label="Jump to result"><span id="mbarText">Enter patient details</span><span aria-hidden="true">View result &#8595;</span></div>
+
+<script>/*ENGINE*/</script>
+<script>/*CRITERIA*/</script>
+<script>
+GHEngine.init(/*DATA*/);
+const E = GHEngine, K = GHCriteria, VERSION = '/*VERSION*/', SCHEDULE = '1 December 2026';
+const $ = id => document.getElementById(id);
+const num = id => { const v = parseFloat($(id).value); return isNaN(v) ? null : v; };
+const f = (x, d = 2) => x == null || isNaN(x) ? '' : Number(x).toFixed(d);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fmtD = t => { const d = new Date(t); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear(); };
+const MAXDOSE = { sssg: 7.5, bghd: 7.5, icl: 7.5, neo: 7.5, pp: 7.5, hyp: 7.5, ts: 9.5, shox: 9.5, cri: 9.5 };
+const FIELDS = ['dob', 'd1', 'd2', 'h1', 'h2', 'wt', 'waist', 'bay', 'bam', 'bad', 'fh', 'mh', 'emh'];
+let sex = 'F', last = null;
+
+// Indication list, grouped by the agents available
+const condSel = $('cond');
+const groups = [['Somatropin, somapacitan or somatrogon', ['sssg', 'bghd']], ['Somatropin only', ['icl', 'neo', 'pp', 'hyp', 'ts', 'shox', 'cri', 'pws']]];
+for (const [g, ids] of groups) { const og = document.createElement('optgroup'); og.label = g; ids.forEach(k => og.appendChild(new Option(K.C[k].name, k))); condSel.appendChild(og); }
+function todayISO() { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10); }
+$('app').value = todayISO();
+
+function renderClin() {
+  const c = K.C[condSel.value];
+  $('condAlso').textContent = c.also ? 'Somatropin, somapacitan or somatrogon' : 'Somatropin only';
+  $('clin').innerHTML = c.clinical.map(it => it.type === 'check'
+    ? `<label class="check"><input type="checkbox" data-k="${it.key}"> <span>${esc(it.label)}</span></label>`
+    : `<div class="field"><label for="c_${it.key}">${esc(it.label)}</label><select id="c_${it.key}" data-k="${it.key}">${it.options.map((o, i) => `<option value="${i === 0 ? '' : i}">${esc(o[1])}</option>`).join('')}</select></div>`).join('');
+  $('clin').querySelectorAll('input,select').forEach(x => x.addEventListener('input', run));
+}
+function readClin() { const o = {}; $('clin').querySelectorAll('[data-k]').forEach(x => { o[x.dataset.k] = x.type === 'checkbox' ? x.checked : x.value; }); return o; }
+document.querySelectorAll('#sexSeg button').forEach(b => b.addEventListener('click', () => { sex = b.dataset.v; setSex(); run(); }));
+function setSex() { document.querySelectorAll('#sexSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === sex))); }
+
+function run() {
+  const cond = condSel.value;
+  const dob = E.parseDate($('dob').value), d1 = E.parseDate($('d1').value), d2 = E.parseDate($('d2').value), app = E.parseDate($('app').value);
+  const h1 = num('h1'), h2 = num('h2'), wt = num('wt'), waist = num('waist');
+  const bay = num('bay'), bam = num('bam') ?? 0, fh = num('fh'), mh = num('mh');
+  const sdRule = $('sdRule').value, tallRule = $('tallRule').checked;
+  const baDate = E.parseDate($('bad').value), baAdjust = $('baAdjust').checked;
+  const W = [], rows = [], R = {}, warn = [];
+
+  // Plausibility checks
+  if (dob && d2 && d2 <= dob) warn.push('Current measurement date is on or before the date of birth.');
+  if (d1 && d2 && d1 >= d2) warn.push('Earlier measurement date must be before the current measurement date.');
+  if (h1 != null && h2 != null && h2 < h1) warn.push('Height has decreased between measurements; check the values.');
+  for (const [v, n] of [[h2, 'Current height'], [h1, 'Earlier height']]) if (v != null && (v < 40 || v > 210)) warn.push(`${n} of ${v} cm looks implausible.`);
+  if (wt != null && (wt < 1.5 || wt > 200)) warn.push(`Weight of ${wt} kg looks implausible.`);
+  if (num('bam') != null && (num('bam') < 0 || num('bam') > 11)) warn.push('Bone age months should be between 0 and 11.');
+  if (bay != null && (bay < 0 || bay > 19)) warn.push('Bone age years look implausible.');
+  if (app && d2 && d2 > app) warn.push('Current measurement is dated after the application date.');
+  if (baDate && dob && baDate < dob) warn.push('Bone age X-ray is dated before the date of birth.');
+
+  if (dob && d2 && d2 > dob) {
+    R.ageY = E.ageYears(dob, d2); R.ageM = E.ageMonths(dob, d2);
+    rows.push(['Chronological age', f(R.ageY) + ' y (' + f(R.ageM) + ' mo)']);
+    W.push(`Calc 4/4.1  ${E.daysBetween(dob, d2)} days / 365.25 = ${R.ageY.toFixed(6)} y = ${R.ageM.toFixed(6)} months`);
+  }
+  if (R.ageM != null && h2) {
+    R.h = E.sds('HGH', sex, R.ageM, h2);
+    if (R.h.error) { rows.push(['Height percentile', R.h.error]); warn.push(R.h.error); }
+    else {
+      rows.push(['Height SDS / percentile', f(R.h.zRounded) + ' / ' + f(R.h.percentile)]);
+      W.push(`Calc 3  row ${R.h.row} mo: L=${R.h.L} M=${R.h.M} S=${R.h.S}\n        Z = ((${h2}/M)^L - 1)/(L*S) = ${R.h.z.toFixed(6)} -> ${R.h.zRounded}\nCalc 2  CSND(${R.h.zRounded}) = ${R.h.probability} -> percentile ${f(R.h.percentile)}`);
+    }
+  }
+  if (bay != null) {
+    R.baRaw = E.boneAgeDecimal(bay, bam); R.ba = R.baRaw;
+    W.push(`Calc 15  bone age = (${bay}*12 + ${bam})/12 = ${R.baRaw.toFixed(4)}`);
+    if (baDate && d2 && baAdjust && baDate !== d2) {
+      const dd = E.daysBetween(baDate, d2); R.ba = R.baRaw + dd / 365.25; R.baShift = dd / 365.25;
+      rows.push(['Bone age at X-ray', f(R.baRaw) + ' y']);
+      rows.push(['Bone age adjusted to measurement date', f(R.ba) + ' y (' + (dd >= 0 ? '+' : '') + f(dd / 365.25) + ' y)']);
+      W.push(`Bone age adjustment  ${R.baRaw.toFixed(4)} + ${dd} days / 365.25 = ${R.ba.toFixed(4)} y at the current measurement date`);
+    } else rows.push(['Bone age', f(R.ba) + ' y']);
+  }
+  if (d1 && d2 && h1 != null && h2 != null) {
+    const g = E.growthVelocity(h1, d1, h2, d2);
+    if (g.days > 0) {
+      R.gv = g; rows.push(['Growth velocity', f(g.gv) + ' cm/y over ' + f(g.days / 30.4375, 1) + ' mo']);
+      W.push(`Calc 9/10  GV = (${h2} - ${h1}) * 365.25 / ${g.days} days = ${g.gv.toFixed(6)} cm/y`);
+      if (g.gv > 20 && R.ageY != null && R.ageY > 2) warn.push(`Growth velocity of ${f(g.gv, 1)} cm/y is implausible after age 2; check heights and dates.`);
+    }
+  }
+  if (R.gv && R.ba != null) {
+    R.g = E.gvpba(sex, R.ba, R.gv.gv, sdRule);
+    R.gAlt = E.gvpba(sex, R.ba, R.gv.gv, sdRule === 'literal' ? 'gv' : 'literal');
+    if (R.g.error) rows.push(['GV for bone age percentile', R.g.error]);
+    else {
+      rows.push(['GV for bone age SDS / percentile', f(R.g.zRounded) + ' / ' + f(R.g.percentile)]);
+      W.push(`Calc 1  BA ${R.g.ba}: row1 [${R.g.row1.join(', ')}], row2 [${R.g.row2.join(', ')}]\n        proportion ${R.g.proportion.toFixed(4)}, mean ${R.g.mean.toFixed(4)}, low SD ${R.g.lowSD.toFixed(4)}, high SD ${R.g.highSD.toFixed(4)}\n        ${sdRule === 'literal' ? 'bone age ' + (R.g.ba < R.g.mean ? '<' : '>=') : 'GV ' + (R.gv.gv < R.g.mean ? '<' : '>=')} mean -> ${R.g.sdUsed} SD ${R.g.sd.toFixed(4)}\n        Z = (${R.gv.gv.toFixed(4)} - ${R.g.mean.toFixed(4)}) / ${R.g.sd.toFixed(4)} = ${R.g.z.toFixed(6)} -> ${R.g.zRounded}; CSND ${R.g.probability} -> ${f(R.g.percentile)}\n        (other SD rule gives ${f(R.gAlt.percentile)})`);
+    }
+  }
+  if (wt && h2) { R.bmi = wt / h2 / h2 * 10000; rows.push(['BMI', f(R.bmi, 1) + ' kg/m²']); W.push(`Calc 12  BMI = ${R.bmi.toFixed(4)}`); }
+  if (h2 && R.ageM != null) {
+    R.ibw = E.ibw(sex, h2, R.ageM, tallRule);
+    if (!R.ibw.error) {
+      rows.push(['Ideal body weight', f(R.ibw.ibw, 1) + ' kg' + (R.ibw.method === 'tall' ? ' (tall method)' : '')]);
+      W.push(R.ibw.method === 'tall' ? `Calc 5  tall: BMI P50 at ${R.ibw.bmiRow} mo = ${R.ibw.bmiP50}; IBW = BMI * (h/100)^2 = ${R.ibw.ibw.toFixed(4)}` : `Calc 5  P50 height nearest ${h2} = ${R.ibw.p50Height} at ${R.ibw.heightAgeMonths} mo; P50 weight there = ${R.ibw.ibw}`);
+      if (wt) { R.pIBW = wt / R.ibw.ibw * 100; rows.push(['Weight as % of ideal body weight', f(R.pIBW, 0) + '%']); W.push(`Calc 13  %IBW = ${R.pIBW.toFixed(2)}`); }
+    }
+  }
+  if (waist && h2) { R.whr = waist / h2; rows.push(['Waist to height ratio', f(R.whr)]); W.push(`Calc 14  WHtR = ${R.whr.toFixed(4)}`); }
+  if (fh && mh) { R.mph = E.mph(fh, mh); rows.push(['Mid parental height SDS', f(R.mph.mph)]); W.push(`Calc 11  father Z ${R.mph.zFather.toFixed(4)}, mother Z ${R.mph.zMother.toFixed(4)}, MPH ${R.mph.mph.toFixed(4)}`); }
+  if (cond === 'ts' && R.ageY != null) {
+    R.tsp = E.tsP95(R.ageY); if (!R.tsp.error && h2) rows.push([`Turner 95th percentile height, age ${R.tsp.ageUsed}`, f(R.tsp.p95, 1) + ' cm']);
+    if (R.ba != null) { R.tsg = E.tsMeanGV(R.ba); if (!R.tsg.error) rows.push([`Turner untreated mean GV, bone age ${R.tsg.baUsed}`, f(R.tsg.meanGV) + ' cm/y']); }
+  }
+  if (cond === 'pws' && R.ageY != null && h2) {
+    R.pws = E.pws(sex, R.ageY, h2); if (!R.pws.error) { rows.push(['PWS untreated height percentile', f(R.pws.percentile)]); W.push(`Calc 6  age ${R.pws.ageUsed}: mean ${R.pws.mean}, SD ${R.pws.sd}; Z ${R.pws.z.toFixed(4)} -> ${R.pws.zRounded}; percentile ${f(R.pws.percentile)}`); }
+  }
+  $('metrics').innerHTML = rows.length ? rows.map(r => `<tr><td>${esc(r[0])}</td><td class="num">${esc(r[1])}</td></tr>`).join('') : '<tr><td class="src">No values yet.</td></tr>';
+  $('working').textContent = W.join('\n\n') || 'Nothing calculated yet.';
+
+  // Criteria
+  const clin = readClin();
+  $('emhCard').classList.toggle('hidden', !(cond === 'sssg' && clin.mcd === '2'));
+  const P = {
+    sex, ca: R.ageY ?? null, ageM: R.ageM ?? null, ba: R.ba ?? null, h: h2, h1, wt, d1, d2, app, baDate, sdRule,
+    ibwKg: R.ibw && !R.ibw.error ? R.ibw.ibw : null,
+    hPct: R.h && !R.h.error ? Math.round(R.h.probability * 10000) / 100 : null,
+    gvPct: R.g && !R.g.error ? Math.round(R.g.probability * 10000) / 100 : null,
+    gvPctError: R.g && R.g.error ? R.g.error : null,
+    gv: R.gv ? R.gv.gv : null, pIBW: R.pIBW ?? null
+  };
+  const X = { clin, mcd: clin.mcd === '2' ? 'yes' : clin.mcd === '1' ? 'none' : '', emh: num('emh') };
+  const A = K.assess(cond, P, X);
+  const oc = A.older;
+  $('intervalHint').textContent = oc === true ? 'Older child: at least 6 months between measurements.' : oc === false ? 'At least 12 calendar months between measurements (not an older child).' : 'At least 12 months between measurements, or 6 months for an older child.';
+
+  let sdNote = '';
+  if (R.g && R.gAlt && !R.g.error) {
+    const A2 = K.assess(cond, Object.assign({}, P, { gvPct: Math.round(R.gAlt.probability * 10000) / 100 }), X);
+    if (A2.measured !== A.measured) sdNote = `Borderline: the result changes if the GV percentile uses the statistically correct SD branch (${f(R.gAlt.percentile)} percentile). See Advanced settings.`;
+  }
+  if (R.baShift != null && Math.abs(R.baShift) > 0.01 && R.g && !R.g.error) {
+    const raw = E.gvpba(sex, R.baRaw, R.gv.gv, sdRule);
+    if (!raw.error) {
+      const A3 = K.assess(cond, Object.assign({}, P, { ba: R.baRaw, gvPct: Math.round(raw.probability * 10000) / 100 }), X);
+      if (A3.measured !== A.measured) sdNote += (sdNote ? ' ' : '') + `The result also changes if bone age is used as read on the X-ray, without adjustment (GV percentile ${f(raw.percentile)}).`;
+    }
+  }
+  last = { cond, A, R, P, rows, sdNote };
+  renderStats(R, A);
+  renderAlerts(warn);
+  renderVerdict(A, sdNote);
+  renderDose(cond, h2, wt);
+}
+
+function renderStats(R, A) {
+  const s = [];
+  s.push(['Height percentile', R.h && !R.h.error ? f(R.h.percentile) : '', R.h && !R.h.error ? 'SDS ' + f(R.h.zRounded) : 'Age, sex, height']);
+  s.push(['Growth velocity', R.gv ? f(R.gv.gv) : '', R.gv ? 'cm/y over ' + f(R.gv.days / 30.4375, 1) + ' mo' : 'Two measurements']);
+  s.push(['GV percentile for bone age', R.g && !R.g.error ? f(R.g.percentile) : '', R.g && !R.g.error ? 'SDS ' + f(R.g.zRounded) : 'Needs bone age']);
+  s.push(['Bone age', R.ba != null ? f(R.ba) : '', R.ba != null ? (R.baShift ? 'y, adjusted' : 'y') + (A.older ? ' · older child' : '') : 'Years and months']);
+  $('stats').innerHTML = s.map(x => `<div class="stat"><div class="k">${x[0]}</div><div class="v">${x[1] || '<span style="color:var(--muted)">·</span>'}</div><div class="s">${esc(x[2])}</div></div>`).join('');
+}
+function renderAlerts(warn) {
+  const el = $('alerts');
+  el.classList.toggle('hidden', !warn.length);
+  el.innerHTML = warn.length ? `<b>Check the entries</b><ul>${warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '';
+}
+
+const PILL = { true: '<span class="pill p-ok">Met</span>', false: '<span class="pill p-bad">Not met</span>', null: '<span class="pill p-na">Missing</span>' };
+const CPILL = { true: '<span class="pill p-ok">Done</span>', false: '<span class="pill p-bad">Not met</span>', null: '<span class="pill p-warn">Confirm</span>' };
+function leafDetails(n) { if (!n.op) return n.d ? [n.d] : []; return n.kids.flatMap(leafDetails); }
+function leafGaps(n) { if (!n.op) return n.v === false && n.gap ? [n.gap] : []; return n.kids.flatMap(leafGaps); }
+const gapHTML = gaps => [...new Set(gaps)].map(g => `<div class="gap">To qualify: ${esc(g)}</div>`).join('');
+function renderNode(n, depth, show = true) {
+  show = show && n.v === false;
+  if (!n.op) return `<li>${PILL[n.v]}<div>${esc(n.label)}${n.d ? `<div class="src">${esc(n.d)}</div>` : ''}${show ? gapHTML(leafGaps(n)) : ''}</div></li>`;
+  if (n.na) return `<li><span class="pill p-na">N/A</span><div>${esc(n.label)}<div class="src">Not applicable at this age</div></div></li>`;
+  if (n.op === 'and' && depth > 0 && !n.kids.some(k => k.op === 'or')) {
+    const det = [...new Set(leafDetails(n))].join(' · ');
+    return `<li>${PILL[n.v]}<div>${esc(n.label)}<div class="src">${esc(det)}</div>${show ? gapHTML(leafGaps(n)) : ''}</div></li>`;
+  }
+  const head = n.op === 'or' ? (depth === 0 ? n.label + ': any one of' : 'any one of') : n.label;
+  return `<li>${PILL[n.v]}<div style="flex:1">${esc(head)}<ul class="crit routes">${n.kids.map(k => renderNode(k, depth + 1, show)).join('')}</ul></div></li>`;
+}
+const VERDICT = {
+  bad: ['v-bad', '✕', 'Does not qualify', 'At least one requirement is not met.'],
+  incomplete: ['v-na', '…', 'Incomplete', 'Enter the missing details to finish the assessment.'],
+  confirm: ['v-warn', '!', 'Meets the measurement criteria', 'Confirm the clinical requirements before applying.'],
+  ok: ['v-ok', '✓', 'Meets all initial treatment criteria', 'Measurements and clinical requirements satisfy the Schedule.']
+};
+function renderVerdict(A, sdNote) {
+  const M = VERDICT[A.status];
+  const v = $('verdict'); v.className = 'verdict ' + M[0];
+  v.innerHTML = `<div class="icon" aria-hidden="true">${M[1]}</div><div><p class="big">${M[2]}</p><p>${M[3]}</p><p class="src" style="margin-top:4px">${esc(K.C[condSel.value].name)}</p></div>`;
+  $('criteria').innerHTML = A.nodes.map(n => renderNode(n, 0)).join('');
+  $('clinical').innerHTML = A.clinical.map(c => `<li>${CPILL[c.v]}<div>${esc(c.label)}<div class="src">${esc(c.d)}</div></div></li>`).join('');
+  $('sdNote').classList.toggle('hidden', !sdNote); $('sdNote').textContent = sdNote ? '⚠ ' + sdNote : '';
+  $('mbar').className = 'mbar no-print ' + M[0]; $('mbarText').textContent = M[2];
+}
+function renderDose(cond, h, w) {
+  if (cond === 'pws') { $('dose').innerHTML = '<p class="hint" style="margin:0">Prader-Willi dosing uses ideal body weight when BMI is above the 85th percentile. Use the PWS worksheets of the PBS dose and cartridge quantity calculator.</p>'; return; }
+  const max = MAXDOSE[cond];
+  if (!h || !w) { $('dose').innerHTML = `<p class="hint" style="margin:0">Category maximum ${max} mg/m²/wk. Enter height and weight for the weekly dose.</p>`; return; }
+  const bsa = Math.sqrt(h * w / 3600);
+  $('dose').innerHTML = `<table><tr><td>Body surface area (Mosteller)</td><td class="num">${f(bsa)} m²</td></tr>
+    <tr><td>Category maximum</td><td class="num">${max} mg/m²/wk</td></tr>
+    <tr><td>Maximum weekly dose</td><td class="num">${f(max * bsa)} mg</td></tr>
+    <tr><td>Must not exceed (maximum plus 3%)</td><td class="num">${f(max * 1.03 * bsa)} mg/wk</td></tr>
+    <tr><td>16 week initial supply at maximum</td><td class="num">${f(max * bsa * 16, 1)} mg</td></tr></table>
+    <p class="hint">Cartridge numbers depend on the product's dose chart; use the PBS somatropin dose and cartridge quantity calculator.</p>`;
+}
+
+// Summary for printing or pasting into the record. No identifiers are collected.
+function inputRows() {
+  const v = id => $(id).value, d = id => v(id) ? fmtD(E.parseDate(v(id))) : '';
+  const r = [['Indication', K.C[condSel.value].name], ['Sex', sex === 'F' ? 'Female' : 'Male'], ['Date of birth', d('dob')],
+    ['Current measurement', [d('d2'), v('h2') && v('h2') + ' cm', v('wt') && v('wt') + ' kg'].filter(Boolean).join(', ')],
+    ['Earlier measurement', [d('d1'), v('h1') && v('h1') + ' cm'].filter(Boolean).join(', ')],
+    ['Bone age', v('bay') ? `${v('bay')} y ${v('bam') || 0} m${v('bad') ? ' (X-ray ' + d('bad') + ')' : ''}` : ''],
+    ['Application date', d('app')]];
+  return r.filter(x => x[1]);
+}
+function summaryText() {
+  if (!last) return '';
+  const { A, rows, sdNote } = last, M = VERDICT[A.status];
+  const lines = [`GH eligibility check (PBS Schedule ${SCHEDULE}; tool v${VERSION}), ${fmtD(Date.now())}`, '', ...inputRows().map(r => `${r[0]}: ${r[1]}`), '', `Result: ${M[2]}`];
+  const walk = (n, ind) => {
+    if (n.na) return;
+    const st = n.v === true ? 'MET' : n.v === false ? 'NOT MET' : 'MISSING';
+    lines.push(`${ind}[${st}] ${n.op === 'or' ? n.label + ' (any one of)' : n.label}${!n.op && n.d ? ': ' + n.d : ''}`);
+    if (n.v === false) [...new Set(leafGaps(n))].forEach(g => { if (!n.op) lines.push(`${ind}    To qualify: ${g}`); });
+    if (n.op && (n.op === 'or' || n.kids.some(k => k.op))) n.kids.forEach(k => walk(k, ind + '  '));
+    else if (n.op && n.v === false) [...new Set(leafGaps(n))].forEach(g => lines.push(`${ind}    To qualify: ${g}`));
+  };
+  A.nodes.forEach(n => walk(n, ''));
+  lines.push('', 'Clinical requirements:'); A.clinical.forEach(c => lines.push(`[${c.v === true ? 'DONE' : c.v === false ? 'NOT MET' : 'TO CONFIRM'}] ${c.label}${c.v != null ? ': ' + c.d : ''}`));
+  lines.push('', 'Measurements:'); rows.forEach(r => lines.push(`${r[0]}: ${r[1]}`));
+  if (sdNote) lines.push('', 'Note: ' + sdNote);
+  lines.push('', 'Decision support only; Services Australia makes the authority decision.');
+  return lines.join('\n');
+}
+$('copy').addEventListener('click', async () => {
+  const t = summaryText(); let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
+  }
+  $('copied').textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(() => $('copied').textContent = '', 2500);
+});
+let openedForPrint = [];
+window.addEventListener('beforeprint', () => {
+  $('printMeta').textContent = `Printed ${fmtD(Date.now())}. Criteria: PBS Schedule, Growth Hormone Program, ${SCHEDULE}. Tool version ${VERSION}. Decision support only.`;
+  $('printInputs').innerHTML = inputRows().map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
+  openedForPrint = [...document.querySelectorAll('#result details:not([open])')]; openedForPrint.forEach(d => d.open = true);
+});
+window.addEventListener('afterprint', () => { openedForPrint.forEach(d => d.open = false); openedForPrint = []; });
+$('print').addEventListener('click', () => window.print());
+const goResult = () => $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+$('mbar').addEventListener('click', goResult);
+$('mbar').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goResult(); } });
+
+function setVals(o) { for (const k in o) $(k).value = o[k]; }
+$('example').addEventListener('click', () => {
+  condSel.value = 'cri'; renderClin(); sex = 'F'; setSex();
+  setVals({ dob: '2014-05-21', d2: '2026-09-29', h2: 137.9, d1: '2026-03-17', h1: 134, bay: 11, bam: 0, bad: '2026-09-29', wt: 31.5, waist: '', fh: '', mh: '', emh: '' });
+  $('app').value = '2026-12-02';
+  run();
+});
+$('clear').addEventListener('click', () => { FIELDS.forEach(k => $(k).value = ''); $('app').value = todayISO(); renderClin(); run(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+condSel.addEventListener('change', () => { renderClin(); run(); });
+document.querySelectorAll('input[type=number],input[type=date],#sdRule,#tallRule,#baAdjust').forEach(x => x.addEventListener('input', run));
+setSex(); renderClin(); run();
+</script>
+</body>
+</html>
