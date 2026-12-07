@@ -44,7 +44,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:2
 @media (max-width:420px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid3 .span-sm{grid-column:1 / -1}}
 label,.lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
 .opt{font-weight:400;opacity:.8}
-input[type=number],input[type=date],select{width:100%;min-width:0;max-width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit}
+input[type=number],input[type=date],input.dmy,select{width:100%;min-width:0;max-width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit}
 input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .unit{position:relative}
 .unit input{padding-right:42px}
@@ -147,3 +147,6 @@ ul.crit li>div{min-width:0;flex:1;overflow-wrap:anywhere}
   ul.routes{padding-left:10px;margin-top:4px}
   ul.crit li>div{overflow-wrap:break-word}
 }
+
+input.dmy{font-variant-numeric:tabular-nums}
+input.bad-date{border-color:#c0392b;box-shadow:0 0 0 1px #c0392b}
