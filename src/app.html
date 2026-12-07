@@ -140,7 +140,7 @@
   <details class="card no-print">
     <summary>Advanced settings</summary>
     <div style="margin-top:12px">
-      <label class="check"><input type="checkbox" id="baAdjust" checked> Adjust bone age to the current measurement date (adds the time elapsed since the X-ray)</label>
+      <label class="check"><input type="checkbox" id="baAdjust"> Adjust bone age to the current measurement date (adds the time elapsed since the X-ray). Off by default: the PBS uses bone age as read on the X-ray, and turning this on can give a result the PBS will not reproduce.</label>
       <label class="check"><input type="checkbox" id="tallRule" checked> Apply the tall patient rule for ideal body weight</label>
       <div class="field"><label for="sdRule">GV percentile SD branch (calculation 1, step 3D)</label>
         <select id="sdRule">
@@ -178,7 +178,7 @@
       <h3>Points to be aware of</h3>
       <ul>
         <li>Growth data intervals (12 months, or 6 for an older child) are applied strictly by calendar month, as is the 3 month limit on the most recent measurement and the 12 month limit on bone age.</li>
-        <li>Bone age is adjusted to the measurement date by default, assuming it advances one year per year. Whether the authority system adjusts is not stated; turn this off under Advanced settings to use bone age as read.</li>
+        <li>Bone age is used as read on the X-ray, without adjustment for the time since the X-ray, which matches how the PBS assesses applications. An optional adjustment is available under Advanced settings for exploration only.</li>
         <li>Calculation 1, step 3D of the PBS rules chooses the SD by comparing bone age with mean growth velocity. The tool follows the rule as written and flags any case where the statistically correct choice would change the result.</li>
       </ul>
     </div>
@@ -344,7 +344,7 @@ function run() {
     const raw = E.gvpba(sex, R.baRaw, R.gv.gv, sdRule);
     if (!raw.error) {
       const A3 = K.assess(cond, Object.assign({}, P, { ba: R.baRaw, gvPct: Math.round(raw.probability * 10000) / 100 }), X);
-      if (A3.measured !== A.measured) sdNote += (sdNote ? ' ' : '') + `The result also changes if bone age is used as read on the X-ray, without adjustment (GV percentile ${f(raw.percentile)}).`;
+      if (A3.measured !== A.measured) sdNote += (sdNote ? ' ' : '') + `Warning: this result depends on the bone age adjustment. The PBS uses bone age as read on the X-ray, which gives a GV percentile of ${f(raw.percentile)} and a different outcome. Turn the adjustment off under Advanced settings to see the result the PBS will reach.`;
     }
   }
   last = { cond, A, R, P, rows, sdNote };

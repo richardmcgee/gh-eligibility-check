@@ -9,7 +9,7 @@ A web page for paediatric clinicians that checks whether a child meets the PBS G
 - Calculates height percentile, growth velocity, growth velocity percentile for bone age, ideal body weight and the related values with the PBS growth hormone calculation rules (calculations 1 to 15) and the GHRT reference tables. The numbers match those used in the authority assessment.
 - Applies the Schedule wording for each indication, including the routes for younger children, the "older child" definition, bone age and height limits, and the data interval and recency rules (strict calendar months).
 - For every unmet growth criterion, shows the change that would be needed to qualify (for example, the height or growth velocity at the threshold), solved against the same lookup tables.
-- Adjusts bone age to the measurement date when the X-ray was done on a different day (can be turned off).
+- Uses bone age as read on the X-ray, as the PBS does; the X-ray date is used for the 12 month recency rule.
 - Lists the clinical requirements (stimulation tests, karyotype, eGFR, polysomnography and so on) for the prescriber to confirm.
 - Shows the maximum weekly somatropin dose for the category.
 - Produces a printable summary and a plain text summary for the medical record.

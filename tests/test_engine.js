@@ -30,4 +30,9 @@ ok('TS mean GV', E.tsMeanGV(10.25).meanGV, 3.2); ok('TS P95', E.tsP95(10.4763175
 ok('MPH at medians', E.mph(176.8492322, 163.338251).mph, 0, 1e-9);
 // rounding
 ok('round half away', E.round2(-2.615), -2.62); ok('round2', E.round2(2.345), 2.35);
+// Regression: rejected application, reason code 859 (female, BA 10y10m on X-ray 2026-03-08, 135.3 cm 2026-04-09, 140 cm 2026-11-30).
+// The PBS uses bone age unadjusted: GV percentile 51.99, not below the 25th. Adjusting BA to 11.56 gave 16.35 and a false pass.
+{ const g859 = E.growthVelocity(135.3, E.parseDate('2026-04-09'), 140, E.parseDate('2026-11-30'));
+  const r859 = E.gvpba('F', E.boneAgeDecimal(10, 10), g859.gv, 'literal');
+  ok('code 859 case: unadjusted GV percentile', r859.percentile, 51.99, 1e-9); }
 console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);

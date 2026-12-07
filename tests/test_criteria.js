@@ -5,7 +5,7 @@ let fails=0;
 function facts(o){ const dob=E.parseDate(o.dob),d2=E.parseDate(o.d2),d1=o.d1?E.parseDate(o.d1):null,app=E.parseDate(o.app||'2026-12-02');
   const ca=E.ageYears(dob,d2), m=E.ageMonths(dob,d2); const h=E.sds('HGH',o.sex,m,o.h2);
   const baDate=o.baDate?E.parseDate(o.baDate):(o.ba!=null?d2:null);
-  const ba=o.ba==null?null:o.ba+(baDate?E.daysBetween(baDate,d2)/365.25:0); let gv=null,g=null; if(d1){gv=E.growthVelocity(o.h1,d1,o.h2,d2).gv; if(ba!=null) g=E.gvpba(o.sex,ba,gv,'literal');}
+  const ba=o.ba==null?null:o.ba+(o.adjust&&baDate?E.daysBetween(baDate,d2)/365.25:0); let gv=null,g=null; if(d1){gv=E.growthVelocity(o.h1,d1,o.h2,d2).gv; if(ba!=null) g=E.gvpba(o.sex,ba,gv,'literal');}
   let pIBW=null; if(o.wt){const i=E.ibw(o.sex,o.h2,m,true); pIBW=o.wt/i.ibw*100;}
   return {sex:o.sex,ca,ageM:m,h1:o.h1,wt:o.wt,sdRule:'literal',ibwKg:o.wt?E.ibw(o.sex,o.h2,m,true).ibw:null,ba,baDate,h:o.h2,d1,d2,app,hPct:Math.round(h.probability*10000)/100,gvPct:g&&!g.error?Math.round(g.probability*10000)/100:null,gvPctError:g&&g.error?g.error:null,gv,pIBW};}
 function t(name,cond,o,want,clin={}){ const P=facts(o); const A=K.assess(cond,P,{clin,mcd:o.mcd||'',emh:o.emh??null});
@@ -32,7 +32,8 @@ t('PWS 120% IBW passes','pws',{sex:'F',dob:'2018-01-01',d2:'2026-11-01',h2:120,d
 t('Stale data (>3 months) fails','bghd',{sex:'M',dob:'2016-01-10',d2:'2026-06-01',h2:122,ba:8.5},false);
 t('Neonate 6 months','neo',{sex:'M',dob:'2026-05-01',d2:'2026-11-01',h2:66},true);
 // Bone age adjustment and X-ray recency
-t('BA 12.9 on X-ray 8 months before, adjusts to 13.57: exceeds TS limit','ts',{sex:'F',dob:'2013-06-01',d2:'2026-11-01',h2:145,d1:'2026-04-20',h1:143,ba:12.9,baDate:'2026-03-05'},false);
+t('BA 12.9 on X-ray 8 months before, adjusts to 13.57: exceeds TS limit','ts',{sex:'F',dob:'2013-06-01',d2:'2026-11-01',h2:145,d1:'2026-04-20',h1:143,ba:12.9,baDate:'2026-03-05',adjust:true},false);
+t('BA 13.4 on X-ray 8 months before, unadjusted (PBS method): within TS limit','ts',{sex:'F',dob:'2013-06-01',d2:'2026-11-01',h2:145,d1:'2026-04-20',h1:143,ba:13.4,baDate:'2026-03-05'},true);
 t('BA 12.0 on X-ray 8 months before: within TS limit','ts',{sex:'F',dob:'2013-06-01',d2:'2026-11-01',h2:145,d1:'2026-04-20',h1:143,ba:12.0,baDate:'2026-03-05'},true);
 t('X-ray 13 months before application fails','bghd',{sex:'M',dob:'2016-01-10',d2:'2026-11-01',h2:124,ba:8.5,baDate:'2025-11-01'},false);
 t('X-ray exactly 12 calendar months before application passes','bghd',{sex:'M',dob:'2016-01-10',d2:'2026-11-01',h2:124,ba:8.5,baDate:'2025-12-02'},true);

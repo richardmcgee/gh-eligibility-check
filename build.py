@@ -6,7 +6,7 @@ Edit VERSION and FOOTER below before publishing.
 """
 from pathlib import Path
 
-VERSION = '1.0 (December 2026)'
+VERSION = '1.1 (December 2026)'
 FOOTER = 'Independent clinical decision support tool; not endorsed by the Department of Health, Disability and Ageing or Services Australia.'
 
 root = Path(__file__).resolve().parent
